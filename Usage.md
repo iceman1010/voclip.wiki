@@ -33,7 +33,7 @@ Options:
   --test-wakeword                 Test/debug wake word detection
   --wakeword-name <PHRASE>        Set/save wake word label (cosmetic, default: "hey voclip")
   --wakeword-samples <N>          Number of training samples (default: 8)
-  --wakeword-sensitivity <LEVEL>  Detection sensitivity: low, medium, high (default: medium)
+  --wakeword-sensitivity <LEVEL>  Detection sensitivity: low, medium, high, or a number (default: medium)
   --list-models                   List available speech models
   --set-default-model <MODEL>     Save default speech model to config
   --set-default-timeout <SECS>    Save default timeout to config

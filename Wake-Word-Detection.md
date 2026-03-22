@@ -73,6 +73,7 @@ Use `--wakeword-sensitivity` to adjust detection behavior:
 ```bash
 voclip --listen --wakeword-sensitivity high
 voclip --test-wakeword --wakeword-sensitivity low
+voclip --listen --wakeword-sensitivity 0.45
 ```
 
 | Level | Threshold | Behavior |
@@ -80,8 +81,11 @@ voclip --test-wakeword --wakeword-sensitivity low
 | `low` | 0.55 | Fewer false positives, may miss some utterances |
 | `medium` | 0.40 | Balanced (default) |
 | `high` | 0.30 | Catches more, may occasionally false-trigger |
+| `0.0–1.0` | custom | Fine-tune with an exact threshold value |
 
-If you're getting too many false detections, use `low`. If it's missing your wake word too often, use `high` or retrain with more samples.
+You can also pass a numeric value (e.g., `0.45`) for fine-grained control. Lower values are more sensitive, higher values are stricter.
+
+If you're getting too many false detections, use `low` or a higher number. If it's missing your wake word too often, use `high` or a lower number, or retrain with more samples.
 
 ## Retraining
 
