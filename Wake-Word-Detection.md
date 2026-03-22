@@ -1,8 +1,8 @@
 # Wake Word Detection
 
-voclip includes local wake word detection powered by [rustpotter](https://github.com/GiviMAD/rustpotter). This lets you say a custom phrase (e.g., "hey voclip") and have it automatically start transcribing — completely hands-free.
+voclip includes local voice pattern detection powered by [rustpotter](https://github.com/GiviMAD/rustpotter). This lets you train a **wake word** (e.g., "Computer") that starts transcription, and **command words** (e.g., "press enter") that trigger keyboard actions — completely hands-free.
 
-Wake word detection runs **entirely on your machine** with no cloud API. Only the transcription phase uses AssemblyAI. CPU usage while listening is approximately 2%.
+All detection runs **entirely on your machine** with no cloud API. Only the transcription phase (triggered by the wake word) uses AssemblyAI. CPU usage while listening is approximately 2%.
 
 ## Getting Started
 
@@ -11,7 +11,7 @@ Wake word detection runs **entirely on your machine** with no cloud API. Only th
 Record voice samples of your chosen wake word:
 
 ```bash
-voclip --train-wakeword
+voclip --train-wakeword --wakeword-name "Computer"
 ```
 
 This will guide you through recording 8 samples. For each sample:
@@ -19,35 +19,50 @@ This will guide you through recording 8 samples. For each sample:
 2. Say your wake word clearly (a beep confirms recording started)
 3. Wait for the stop beep (3 seconds per sample)
 
-The wake word file is saved to `~/.config/voclip/wakeword.rpw`.
-
 **Tips for good training data:**
 - Speak at your normal pace and volume
 - Vary your tone slightly between samples (don't be robotic)
 - Record in the same environment where you'll use it
 - 8 samples is the default and works well; you can use more with `--wakeword-samples 12`
 
-### Step 2: Test Detection
+### Step 2: Train Command Words (Optional)
 
-Verify your wake word is being recognized:
+Command words trigger keyboard actions instead of transcription. For example, train a "press enter" command:
+
+```bash
+voclip --train-command --command-name "press enter" --command-action "key:Return"
+```
+
+More examples:
+
+```bash
+voclip --train-command --command-name "go back" --command-action "key:BackSpace"
+voclip --train-command --command-name "next field" --command-action "key:Tab"
+```
+
+Supported keys: `Return`, `BackSpace`, `Tab`, `Escape`, `Space`, `Delete`, `Up`, `Down`, `Left`, `Right`, `Home`, `End`, `PageUp`, `PageDown`.
+
+### Step 3: Test Detection
+
+Verify your voice patterns are being recognized:
 
 ```bash
 voclip --test-wakeword
 ```
 
-Say your wake word repeatedly. Each detection prints the score and plays a beep:
+Say your wake word and command words. Each detection prints the type, name, and score:
 
 ```
-Testing wake word detection (sensitivity: Medium, Ctrl+C to stop)...
-Say your wake word. Detections will be printed.
+Testing detection (sensitivity: Medium, Ctrl+C to stop)...
+Loaded 2 pattern(s). Say any trained phrase.
 
-  DETECTED: "hey voclip" (score: 0.672)
-  DETECTED: "hey voclip" (score: 0.583)
+  DETECTED [wake word]: "Computer" (score: 0.672)
+  DETECTED [command word]: "press enter" (score: 0.583)
 ```
 
 Press `Ctrl+C` to stop. If detection is unreliable, see [Tuning Sensitivity](#tuning-sensitivity) below.
 
-### Step 3: Run in Listen Mode
+### Step 4: Run in Listen Mode
 
 Start the always-on hands-free mode:
 
@@ -56,15 +71,46 @@ voclip --listen
 ```
 
 The workflow repeats in a loop:
-1. Listens for your wake word (local, no network)
-2. On detection, plays a beep and connects to AssemblyAI
-3. Transcribes your speech
-4. Types the transcript at your cursor position
-5. Plays a stop beep, returns to listening
+1. Listens for all trained voice patterns (local, no network)
+2. **Wake word detected** → plays a beep, connects to AssemblyAI, transcribes your speech, types the text
+3. **Command word detected** → plays a beep, presses the configured key
+4. Returns to listening
 
-> **Note:** Listen mode always types output (like `--type`). It does not use the clipboard.
+```
+Loaded 1 wake word(s) and 1 command word(s):
+  Wake word:    "Computer" → transcribe
+  Command word: "press enter" → key:Return
+Listening... (Ctrl+C to stop)
+```
 
 Press `Ctrl+C` to exit listen mode.
+
+## Managing Voice Patterns
+
+### List All Patterns
+
+```bash
+voclip --list-wakewords
+```
+
+```
+Voice patterns:
+
+  Wake word:
+    "Computer"           transcribe      (trained)
+
+  Command words:
+    "press enter"        key:Return      (trained)
+    "go back"            key:BackSpace   (trained)
+```
+
+### Remove a Pattern
+
+```bash
+voclip --remove-wakeword "press enter"
+```
+
+This removes the voice pattern from config and deletes the `.rpw` file.
 
 ## Tuning Sensitivity
 
@@ -89,11 +135,14 @@ If you're getting too many false detections, use `low` or a higher number. If it
 
 ## Retraining
 
-To retrain your wake word, simply run `--train-wakeword` again. It overwrites the existing `wakeword.rpw` file.
+To retrain a voice pattern, simply run the training command again with the same name. It overwrites the existing `.rpw` file.
 
 ```bash
-# Retrain with more samples for better accuracy
-voclip --train-wakeword --wakeword-samples 12
+# Retrain wake word with more samples
+voclip --train-wakeword --wakeword-name "Computer" --wakeword-samples 12
+
+# Retrain a command word
+voclip --train-command --command-name "press enter" --command-action "key:Return" --wakeword-samples 12
 ```
 
 ## Training Options
@@ -101,16 +150,19 @@ voclip --train-wakeword --wakeword-samples 12
 | Flag | Default | Description |
 |------|---------|-------------|
 | `--wakeword-samples <N>` | 8 | Number of voice samples to record |
-| `--wakeword-name <PHRASE>` | "hey voclip" | Cosmetic label shown in detection logs (does not affect detection). Can be used standalone to save to config, or with `--train-wakeword` to set during training. |
+| `--wakeword-name <NAME>` | "hey voclip" | Name for the wake word |
+| `--command-name <NAME>` | (required) | Name for the command word |
+| `--command-action <ACTION>` | (required) | Action in `key:<keyname>` format |
 
 ## How It Works
 
-Wake word detection uses a technique called **Dynamic Time Warping (DTW)** on **MFCC features** (Mel-Frequency Cepstral Coefficients):
+Voice pattern detection uses a technique called **Dynamic Time Warping (DTW)** on **MFCC features** (Mel-Frequency Cepstral Coefficients):
 
 1. During training, your voice samples are converted to MFCC feature vectors and averaged into a reference template
-2. During detection, incoming audio is continuously converted to MFCCs and compared against the template using DTW
+2. During detection, incoming audio is continuously converted to MFCCs and compared against all loaded templates using DTW
 3. When the similarity score exceeds the threshold for enough consecutive frames, a detection fires
+4. The detection result identifies which pattern matched, allowing different actions per pattern
 
-The entire model is under 100 KB and processes each 30ms audio frame in less than 1ms.
+Each model is under 100 KB and processes each 30ms audio frame in less than 1ms. Multiple patterns can be loaded simultaneously with negligible additional CPU cost.
 
 **Gain normalization** is enabled by default, which helps handle volume differences between your training environment and actual usage.

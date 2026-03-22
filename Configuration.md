@@ -2,7 +2,7 @@
 
 ## API Key
 
-voclip requires an [AssemblyAI](https://www.assemblyai.com/) API key for speech transcription. Wake word detection runs locally and does not need an API key.
+voclip requires an [AssemblyAI](https://www.assemblyai.com/) API key for speech transcription. Wake word and command word detection runs locally and does not need an API key.
 
 ### Linux / macOS
 
@@ -40,15 +40,22 @@ ASSEMBLYAI_API_KEY=your_key_here
 
 ## Config File
 
-voclip stores persistent settings in `~/.config/voclip/config.toml`. You don't need to edit this file directly — use the `--set-default-*` flags instead.
+voclip stores persistent settings in `~/.config/voclip/config.toml`. You don't need to edit this file directly — use the CLI flags instead.
 
 Example config file:
 
 ```toml
 default_model = "u3-rt-pro"
 default_timeout = 5
-default_output = "type"
-wakeword_name = "Computer"
+wakeword_sensitivity = "medium"
+
+[[voice_pattern]]
+name = "Computer"
+action = "transcribe"
+
+[[voice_pattern]]
+name = "press enter"
+action = "key:Return"
 ```
 
 ### Persisting Defaults
@@ -60,10 +67,7 @@ voclip --set-default-model english
 # Set default silence timeout
 voclip --set-default-timeout 5
 
-# Set default output mode (clipboard or type)
-voclip --set-default-output type
-
-# Set wake word display name (cosmetic label shown in detection logs)
+# Set wake word name (saved to config)
 voclip --wakeword-name Computer
 ```
 
@@ -77,6 +81,15 @@ Settings are resolved in this order (first match wins):
 2. Config file (`~/.config/voclip/config.toml`)
 3. Built-in default
 
-## Wake Word File
+## Voice Pattern Files
 
-The trained wake word is stored at `~/.config/voclip/wakeword.rpw`. See [[Wake Word Detection]] for details.
+Trained voice patterns (wake word and command words) are stored as `.rpw` files:
+
+```
+~/.config/voclip/voice_patterns/computer.rpw
+~/.config/voclip/voice_patterns/press_enter.rpw
+```
+
+Legacy single-wakeword files at `~/.config/voclip/wakeword.rpw` are automatically detected and used for backward compatibility.
+
+See [[Wake Word Detection]] for training and usage details.

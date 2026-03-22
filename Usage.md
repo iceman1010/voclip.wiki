@@ -28,16 +28,20 @@ Options:
   --model <MODEL>                 Speech model (u3-rt-pro, english, multilingual, whisper-rt)
   --delay <SECONDS>               Delay before recording starts (default: 1)
   --type                          Type text via keyboard instead of copying to clipboard
-  --listen                        Always-on wake word mode (output is always typed)
-  --train-wakeword                Record voice samples and build a wake word file
-  --test-wakeword                 Test/debug wake word detection
-  --wakeword-name <PHRASE>        Set/save wake word label (cosmetic, default: "hey voclip")
+  --listen                        Always-on mode with wake word and command word detection
+  --train-wakeword                Train the wake word (triggers transcription)
+  --train-command                 Train a command word (triggers a key press action)
+  --test-wakeword                 Test/debug detection of all trained voice patterns
+  --wakeword-name <NAME>          Name for the wake word (used with --train-wakeword)
+  --command-name <NAME>           Name for the command word (used with --train-command)
+  --command-action <ACTION>       Action for the command word: "key:<keyname>" (used with --train-command)
   --wakeword-samples <N>          Number of training samples (default: 8)
   --wakeword-sensitivity <LEVEL>  Detection sensitivity: low, medium, high, or a number (default: medium)
+  --list-wakewords                List all configured wake word and command words
+  --remove-wakeword <NAME>        Remove a trained voice pattern by name
   --list-models                   List available speech models
   --set-default-model <MODEL>     Save default speech model to config
   --set-default-timeout <SECS>    Save default timeout to config
-  --set-default-output <MODE>     Save default output mode (clipboard or type)
   --update                        Check for updates and self-update
   --version                       Print version
   -h, --help                      Print help
@@ -52,12 +56,6 @@ voclip --type
 ```
 
 This uses platform-native tools (`xdotool` on X11, `wtype` on Wayland) with the [enigo](https://github.com/enigo-rs/enigo) crate as a cross-platform fallback.
-
-To make this the default:
-
-```bash
-voclip --set-default-output type
-```
 
 ## Speech Models
 

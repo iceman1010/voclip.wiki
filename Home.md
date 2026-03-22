@@ -4,7 +4,7 @@
 
 voclip is a CLI tool that listens to your microphone, streams audio to [AssemblyAI](https://www.assemblyai.com/) for real-time transcription, and copies the final transcript to your clipboard or types it directly at your cursor.
 
-Includes **local wake word detection** — say a custom phrase (e.g., "hey voclip") and it starts transcribing hands-free, no cloud API needed for detection.
+Includes **local wake word detection** — say a custom phrase (e.g., "Computer") and it starts transcribing hands-free. You can also train **command words** that trigger keyboard actions like pressing Enter or Backspace. All detection runs locally, no cloud API needed.
 
 ## Quick Start
 
@@ -24,6 +24,6 @@ voclip
 - [[Installation]] — Build from source, pre-built binaries, platform dependencies
 - [[Configuration]] — API key setup, config file, persisting defaults
 - [[Usage]] — One-shot mode, keyboard typing, speech models
-- [[Wake Word Detection]] — Train, test, and use always-on hands-free mode
+- [[Wake Word Detection]] — Wake word, command words, training, and always-on mode
 - [[Platform Support]] — Linux (X11/Wayland), macOS, Windows specifics
 - [[Architecture]] — How voclip works under the hood

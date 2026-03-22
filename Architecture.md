@@ -16,7 +16,7 @@ src/
 ├── resample.rs       # Linear interpolation resampler (device rate → 16kHz)
 ├── speech_model.rs   # Speech model enum and metadata
 ├── update.rs         # Self-update via GitHub releases
-└── wakeword.rs       # Wake word detection and training (rustpotter)
+└── wakeword.rs       # Wake word & command word detection and training (rustpotter)
 ```
 
 ## One-Shot Mode Pipeline
@@ -51,18 +51,20 @@ voclip --listen
   │                                                │
   │                                          Some(detection)
   │                                                ▼
-  ├─ TRANSCRIPTION PHASE
-  │   [beep] → [auth] → [new cpal Microphone] → mpsc → [resample] → [AssemblyAI WS]
-  │                                                                        │
-  │                                                                   transcript
-  │                                                                        ▼
-  │                                                               [Keyboard Type]
-  │                                                                    [beep]
-  │                                                                       │
-  └──────────────────── back to DETECTION PHASE ◄─────────────────────────┘
+  │                                    ┌───── action? ─────┐
+  │                                    ▼                    ▼
+  ├─ TRANSCRIBE (wake word)       KEY PRESS (command word)
+  │   [beep] → [auth] →            [beep] → [keyboard::press_key()]
+  │   [new Mic] → [resample] →        │
+  │   [AssemblyAI WS] →               │
+  │   [Keyboard Type] → [beep]        │
+  │        │                           │
+  └────────┴──── back to DETECTION ◄───┘
 ```
 
 The audio capture is dropped and recreated between phases. This avoids complex channel routing and the ~10-50ms mic re-initialization gap is imperceptible.
+
+Command word actions (key presses) are instant — no network, no transcription needed.
 
 ## Key Design Decisions
 
@@ -82,10 +84,12 @@ Both clipboard and keyboard modules follow the same pattern:
 1. Try platform-native CLI tools first (they persist after process exit and handle platform quirks)
 2. Fall back to a Rust crate (`arboard` for clipboard, `enigo` for keyboard)
 
-### Wake Word Detection
+### Wake Word & Command Word Detection
 - rustpotter runs synchronously but processes each 30ms frame in <1ms, so it's called inline in the async loop
+- Multiple voice patterns (wake word + command words) are loaded into a single detector via `add_wakeword_from_file()`
+- The `detection.name` field identifies which pattern fired, enabling per-pattern action dispatch
 - Gain normalization is enabled to handle volume differences between training and usage
-- Sensitivity presets (low/medium/high) adjust threshold, min_scores, and eager mode
+- Sensitivity presets (low/medium/high/custom) adjust threshold, min_scores, and eager mode
 
 ### Error Handling
 All fallible operations return `Result<T, VoclipError>`. The `VoclipError` enum uses `thiserror` for derive macros. Errors in `main()` trigger an error beep before printing and exiting.
