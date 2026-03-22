@@ -48,6 +48,7 @@ Example config file:
 default_model = "u3-rt-pro"
 default_timeout = 5
 default_output = "type"
+wakeword_name = "Computer"
 ```
 
 ### Persisting Defaults
@@ -61,6 +62,9 @@ voclip --set-default-timeout 5
 
 # Set default output mode (clipboard or type)
 voclip --set-default-output type
+
+# Set wake word display name (cosmetic label shown in detection logs)
+voclip --wakeword-name Computer
 ```
 
 These values are saved to the config file and used when the corresponding CLI flag is not provided.

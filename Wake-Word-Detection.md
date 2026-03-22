@@ -97,7 +97,7 @@ voclip --train-wakeword --wakeword-samples 12
 | Flag | Default | Description |
 |------|---------|-------------|
 | `--wakeword-samples <N>` | 8 | Number of voice samples to record |
-| `--wakeword-name <PHRASE>` | "hey voclip" | Cosmetic label shown in detection logs (does not affect detection) |
+| `--wakeword-name <PHRASE>` | "hey voclip" | Cosmetic label shown in detection logs (does not affect detection). Can be used standalone to save to config, or with `--train-wakeword` to set during training. |
 
 ## How It Works
 
