@@ -23,6 +23,10 @@ export ASSEMBLYAI_API_KEY=your_key_here
 voclip
 ```
 
+## GUI App
+
+Prefer a graphical interface? Check out [voclip-GUI](https://github.com/iceman1010/voclip-GUI) — a companion desktop app that provides a GUI frontend for voclip.
+
 ## Wiki Pages
 
 - [[Installation]] — Build from source, pre-built binaries, platform dependencies
