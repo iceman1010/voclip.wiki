@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/iceman1010/voclip/master/favicon/android-chrome-192x192.png" alt="voclip icon" width="128">
+</p>
+
 # voclip
 
 **Voice to clipboard — speak and paste.**
