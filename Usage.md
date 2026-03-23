@@ -39,6 +39,8 @@ Options:
   --wakeword-sensitivity <LEVEL>  Detection sensitivity: low, medium, high, or a number (default: medium)
   --list-wakewords                List all configured wake word and command words
   --remove-wakeword <NAME>        Remove a trained voice pattern by name
+  --list-devices                  List available audio input devices
+  --audio-device <NAME>           Audio input device (substring match, saved to config)
   --list-models                   List available speech models
   --set-default-model <MODEL>     Save default speech model to config
   --set-default-timeout <SECS>    Save default timeout to config
@@ -90,6 +92,64 @@ voclip --model english
 # Add a 3-second delay before recording starts
 voclip --delay 3
 ```
+
+## Listen Mode (Always-On)
+
+Listen mode is a completely different operating mode from one-shot. Instead of running once and exiting, voclip stays running in the background and continuously listens for trained voice patterns using local on-device detection (no network required).
+
+When a **wake word** is detected, voclip connects to AssemblyAI, transcribes your speech, and types the text at your cursor. When a **command word** is detected, it presses a configured key. Then it returns to listening — hands-free, in a loop.
+
+```bash
+voclip --listen
+```
+
+```
+● Listening... (Ctrl+C to stop)
+
+✓ Wake word detected: "Computer" (score: 0.672)
+Authenticating...
+Connecting...
+● Listening... (speak, then wait 3s silence to finish)
+Hello, this is a test.
+✓ Typed: Hello, this is a test.
+
+● Listening...
+```
+
+Before using listen mode, you need to train at least one wake word. See the **[[Wake Word Detection]]** page for the full guide on training wake words, command words, tuning sensitivity, and managing voice patterns.
+
+**Quick start:**
+
+```bash
+# Step 1: Train a wake word
+voclip --train-wakeword --wakeword-name "Computer"
+
+# Step 2: (Optional) Train a command word
+voclip --train-command --command-name "press enter" --command-action "key:Return"
+
+# Step 3: Test your patterns work
+voclip --test-wakeword
+
+# Step 4: Start listening
+voclip --listen
+```
+
+## Audio Device Selection
+
+By default voclip uses your system's default microphone. To use a specific audio input device:
+
+```bash
+# List available devices
+voclip --list-devices
+
+# Use a specific device for one run
+voclip --listen --audio-device "USB Microphone"
+
+# Save a default device to config
+voclip --audio-device "USB Microphone"
+```
+
+The `--audio-device` flag uses case-insensitive substring matching, so `"usb"` would match a device named "USB Microphone".
 
 ## Keyboard Shortcut
 
