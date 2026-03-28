@@ -38,6 +38,22 @@ Create a `.env` file in the directory you run voclip from, or at `~/.config/vocl
 ASSEMBLYAI_API_KEY=your_key_here
 ```
 
+### Using --apikey (interactive)
+
+You can also set or update your API key interactively using the `--apikey` flag:
+
+```bash
+voclip --apikey
+```
+
+This will:
+1. Check if an API key already exists
+2. Prompt for confirmation (whether setting a new key or overwriting an existing one)
+3. Ask you to enter your API key
+4. Save it to `~/.config/voclip/.env`
+
+Works on Linux, macOS, and Windows.
+
 ## Config File
 
 voclip stores persistent settings in `~/.config/voclip/config.toml`. You don't need to edit this file directly — use the CLI flags instead.
